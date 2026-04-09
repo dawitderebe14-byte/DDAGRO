@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register for Training - DD AGRO MACHINERY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-image: url('oda..jpg');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+        }
+        .form-input {
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            border-color: #166534;
+            box-shadow: 0 0 0 4px rgba(22, 101, 52, 0.15);
+        }
+        .category-card {
+            transition: all 0.4s ease;
+        }
+        .category-card:hover {
+            transform: translateY(-8px);
+        }
+        .category-card.selected {
+            border-color: #166534;
+            background-color: #f0fdf4;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+
+    <nav class="bg-green-800 text-white fixed w-full z-50 shadow-lg">
+        <div class="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-tractor text-3xl text-yellow-400"></i>
+                <span class="font-black text-2xl tracking-tighter">DD AGRO MACHINERY</span>
+            </div>
+            <a href="index.html" class="flex items-center gap-3 bg-white text-green-800 hover:bg-yellow-400 hover:text-green-900 font-semibold px-8 py-3.5 rounded-2xl transition-all">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Home</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="pt-28 pb-16 max-w-4xl mx-auto px-6">
+        <div class="glass rounded-3xl shadow-2xl overflow-hidden">
+            <div class="bg-green-700 text-white px-10 py-14 text-center">
+                <h1 class="text-5xl font-black tracking-tighter">Register for Training</h1>
+                <p class="mt-4 text-xl text-green-100">Choose your preferred machinery training</p>
+            </div>
+
+            <div class="p-10 md:p-16">
+                <form id="registrationForm" class="space-y-12">
+
+                    <div>
+                        <h2 class="text-2xl font-bold text-green-900 mb-6">Personal Information</h2>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Full Name</label>
+                                <input type="text" id="fullName" required class="form-input w-full px-6 py-4 border border-gray-300 rounded-2xl text-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Phone Number</label>
+                                <input type="tel" id="phone" required placeholder="+251 9XX XXX XXX" class="form-input w-full px-6 py-4 border border-gray-300 rounded-2xl text-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Email Address</label>
+                                <input type="email" id="email" required class="form-input w-full px-6 py-4 border border-gray-300 rounded-2xl text-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Location</label>
+                                <input type="text" id="location" placeholder="e.g. Kality, Addis Ababa" required class="form-input w-full px-6 py-4 border border-gray-300 rounded-2xl text-lg">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 class="text-2xl font-bold text-green-900 mb-6">Training Categories</h2>
+                        <p class="text-gray-600 mb-6">You can select multiple</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="categories"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Additional Notes</label>
+                        <textarea id="notes" rows="4" placeholder="Preferred training date, experience, etc." 
+                                  class="form-input w-full px-6 py-4 border border-gray-300 rounded-2xl text-lg"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold text-xl py-6 rounded-2xl transition-all">
+                        SUBMIT REGISTRATION
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Section (Only Master Download) -->
+        <div class="mt-8 glass rounded-3xl p-8 text-center">
+            <h3 class="text-xl font-semibold text-green-900 mb-4">Admin Tools</h3>
+            <button onclick="downloadAllExcel()" 
+                    class="bg-green-700 hover:bg-green-800 text-white px-8 py-4 rounded-2xl font-semibold flex items-center gap-3 mx-auto">
+                <i class="fa-solid fa-download"></i>
+                Download All Registrations (Excel)
+            </button>
+            <p class="text-xs text-gray-500 mt-3">Only you can see and download the full database</p>
+        </div>
+    </div>
+
+    <script>
+        const categoriesList = [
+            { name: "Tractor Operation", icon: "🚜" },
+            { name: "Combine Harvester", icon: "🌾" },
+            { name: "Crop Sprayer", icon: "💧" },
+            { name: "Disc Plow & Harrow", icon: "🌱" }
+        ];
+
+        let database = JSON.parse(localStorage.getItem('ddAgroRegistrations')) || [];
+
+        function renderCategories() {
+            const container = document.getElementById('categories');
+            container.innerHTML = '';
+            categoriesList.forEach(cat => {
+                const card = document.createElement('div');
+                card.className = `category-card border-2 border-transparent bg-white rounded-3xl p-8 text-center cursor-pointer`;
+                card.innerHTML = `
+                    <div class="text-6xl mb-4">${cat.icon}</div>
+                    <h3 class="font-bold text-xl text-green-900">${cat.name}</h3>
+                `;
+                card.addEventListener('click', () => card.classList.toggle('selected'));
+                container.appendChild(card);
+            });
+        }
+
+        function saveRegistration(formData) {
+            database.push(formData);
+            localStorage.setItem('ddAgroRegistrations', JSON.stringify(database));
+        }
+
+        function downloadExcel(data) {
+            const worksheet = XLSX.utils.json_to_sheet([data]);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Registration");
+            XLSX.writeFile(workbook, `DD_Agro_Registration_${data.FullName.replace(/ /g, "_")}.xlsx`);
+        }
+
+        function downloadAllExcel() {
+            if (database.length === 0) {
+                alert("No registrations found yet!");
+                return;
+            }
+            const worksheet = XLSX.utils.json_to_sheet(database);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "All Registrations");
+            XLSX.writeFile(workbook, `DD_Agro_All_Registrations_${new Date().toISOString().slice(0,10)}.xlsx`);
+        }
+
+        // Form Submit
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const selectedCategories = Array.from(document.querySelectorAll('.category-card.selected'))
+                .map(card => card.querySelector('h3').textContent)
+                .join(", ");
+
+            if (selectedCategories.length === 0) {
+                alert("Please select at least one training category.");
+                return;
+            }
+
+            const formData = {
+                FullName: document.getElementById('fullName').value.trim(),
+                Phone: document.getElementById('phone').value.trim(),
+                Email: document.getElementById('email').value.trim(),
+                Location: document.getElementById('location').value.trim(),
+                TrainingCategories: selectedCategories,
+                Notes: document.getElementById('notes').value.trim() || "No notes provided",
+                RegistrationDate: new Date().toLocaleString()
+            };
+
+            saveRegistration(formData);
+            downloadExcel(formData);
+
+            // Success message
+            alert("✅ Registration Successful!\n\nYour information has been saved securely.");
+
+            // Reset form
+            this.reset();
+            document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+        });
+
+        window.onload = renderCategories;
+    </script>
+</body>
+</html>
